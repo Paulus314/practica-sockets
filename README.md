@@ -8,3 +8,6 @@ La diferencia es que que un programa imprima "Servidor escuichando" no quiere de
 
 Porque accept() espera una conexión y devuelve otro socket para hablar con ese cliente.
 
+## ¿Por qué recv(1024) no significa “recibir un mensaje de 1024 bytes” ni “recibir exactamente un mensaje”?
+
+Porque en TCP, recv(1024) indica el número máximo de bytes que el programa quiere recibir en esa llamada, no el tamaño de un mensaje completo que tenga que llegar obligatoriamente.
