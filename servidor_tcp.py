@@ -1,25 +1,30 @@
 import socket
+import time
 from datetime import datetime
 
 HOST = "127.0.0.1"
 PORT = 5000
+DURACION = 30
 
-with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
-    servidor.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    servidor.bind((HOST, PORT))
-    servidor.listen()
-    print(f"Servidor escuchando en {HOST}:{PORT}")
 
-    conexion, direccion = servidor.accept()
+def atender(conexion, direccion):
+    limite = time.time() + DURACION
     with conexion:
-        print("Cliente conectado:", direccion)
-        conexion.settimeout(30)
-
+        print("Atendiendo a", direccion)
         while True:
+            restante = limite - time.time()
+            if restante <= 0:
+                print("Tiempo agotado para", direccion)
+                break
+
+            conexion.settimeout(restante)
             try:
                 datos = conexion.recv(1024)
             except socket.timeout:
-                print("El cliente ha tardado demasiado")
+                print("Tiempo agotado para", direccion)
+                break
+            except ConnectionResetError:
+                print("El cliente se ha desconectado de golpe")
                 break
 
             if datos == b"":
@@ -48,5 +53,15 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
 
             if comando == "SALIR":
                 break
+    print("Fin de la atención a", direccion)
 
-print("Servidor finalizado")
+
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
+    servidor.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    servidor.bind((HOST, PORT))
+    servidor.listen()
+    print(f"Servidor escuchando en {HOST}:{PORT}")
+
+    while True:
+        conexion, direccion = servidor.accept()
+        atender(conexion, direccion)
