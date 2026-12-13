@@ -9,13 +9,16 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as cliente:
         print(f"Conectado a {HOST}:{PORT}")
 
         while True:
-            mensaje = input("> ")
+            mensaje = input("> ").strip()
+            if not mensaje:
+                continue
+
             cliente.sendall(mensaje.encode("utf-8"))
 
-            respuesta = cliente.recv(1024)
-            print(respuesta.decode("utf-8"))
+            respuesta = cliente.recv(1024).decode("utf-8")
+            print(respuesta)
 
-            if mensaje.upper() == "SALIR":
+            if respuesta == "BYE":
                 break
     except ConnectionRefusedError:
         print("No hay ningún servidor escuchando en ese puerto")
