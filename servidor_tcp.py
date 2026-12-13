@@ -1,4 +1,5 @@
 import socket
+from datetime import datetime
 
 HOST = "127.0.0.1"
 PORT = 5000
@@ -12,7 +13,7 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
     conexion, direccion = servidor.accept()
     with conexion:
         print("Cliente conectado:", direccion)
-        conexion.settimeout(10)
+        conexion.settimeout(30)
 
         while True:
             try:
@@ -25,11 +26,27 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
                 print("El cliente ha cerrado la conexión")
                 break
 
-            mensaje = datos.decode("utf-8")
+            mensaje = datos.decode("utf-8").strip()
             print("Recibido:", mensaje)
-            conexion.sendall(("ECO: " + mensaje).encode("utf-8"))
 
-            if mensaje.upper() == "SALIR":
+            partes = mensaje.split("|")
+            comando = partes[0].upper()
+
+            if comando == "HOLA":
+                if len(partes) > 1 and partes[1]:
+                    respuesta = f"OK|Hola {partes[1]}"
+                else:
+                    respuesta = "ERROR|Falta el nombre"
+            elif comando == "HORA":
+                respuesta = "OK|" + datetime.now().strftime("%H:%M:%S")
+            elif comando == "SALIR":
+                respuesta = "BYE"
+            else:
+                respuesta = "ERROR|Comando desconocido"
+
+            conexion.sendall(respuesta.encode("utf-8"))
+
+            if comando == "SALIR":
                 break
 
 print("Servidor finalizado")
