@@ -10,8 +10,11 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
     print(f"Servidor escuchando en {HOST}:{PORT}")
 
     conexion, direccion = servidor.accept()
-
     with conexion:
         print("Cliente conectado:", direccion)
+
+        datos = conexion.recv(1024)
+        print("Bytes recibidos:", datos)
+        print("Texto recibido:", datos.decode("utf-8"))
 
 print("Servidor finalizado")
