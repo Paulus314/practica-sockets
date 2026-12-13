@@ -17,4 +17,6 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
         print("Bytes recibidos:", datos)
         print("Texto recibido:", datos.decode("utf-8"))
 
+        conexion.sendall(b"ECO: " + datos)
+
 print("Servidor finalizado")
